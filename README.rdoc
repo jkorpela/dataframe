@@ -1,0 +1,158 @@
+= DataFrame
+
+DataFrame provides an expandable table that can use Ruby objects
+or a native Polars table for storage. Its table operations work on the leaf
+records in tree order.
+
+== Installation
+
+Build and install the +dataframe+ gem from the source directory.
+
+  cd ~/efs/src/ruby/dataframe
+  gem build dataframe.gemspec --output dataframe.gem
+  gem install --local ./dataframe.gem
+
+Load the +DataFrame+ class with +require 'dataframe'+. Ruby is the default
+backend.
+
+  require 'dataframe'
+
+  orders = DataFrame.from_columns(
+    { country: %w[US US CA], city: %w[Boston Portland Toronto],
+      quantity: [3, 2, 5], price: [8.0, nil, 7.5] }
+  )
+
+Install +polars-df+ to use the Polars backend. The gem remains optional for
+Ruby table operations. Polars mode has been tested with +polars-df+ 0.27.1.
+
+  native = DataFrame.from_table(
+    orders.to_dicts, backend: :polars
+  )
+
+A declared schema also accepts +backend: :polars+ in its constructor.
+
+  class Sales < DataFrame
+    field :country, type: String
+    field :city, type: String
+    field :quantity, type: Integer, aggregator: :sum
+    field :price, type: Float, aggregator: :avg
+  end
+
+  frame = Sales.new(orders.to_dicts)
+  tree = frame.by(:country, :city, closed: true)
+  tree.first.open
+  puts tree.to_s(header: true)
+
+Use +from_table(records, names: ...)+ for positional rows and
++from_table(records)+ for hashes. Use +Sales.new(existing, backend: ...)+
+to convert a tree while preserving its open and closed state. Use +to_polars+
+to obtain a native Polars dataframe.
+
+== Query a table
+
+Use +DataFrame.col+ to build a portable column expression. Combine
+predicates with +&+ and +|+. Use a Ruby block when the predicate requires
+arbitrary Ruby code.
+
+  d = DataFrame
+  quantity = d.col(:quantity)
+  price = d.col(:price)
+  selected = orders.filter((quantity >= 2) & price.is_not_null)
+  selected = selected.with_columns(total: quantity * price)
+  result = selected.select(:country, :city, :total).sort(:total, descending: true)
+
+Polars mode routes column expressions and table operations to Polars. Ruby
+blocks and callables still execute Ruby code. Polars mode also accepts native
++Polars::Expr+ inputs in expression-capable methods such as +select+ and
++agg+. Use +DataFrame.col+ when an expression must run on both backends.
+
++select+ with only a block, +sort+ with only a block, and +by+ retain the
+Expandable DataFrame behavior. +assign(array)+ replaces the calling row.
++assign(name: value)+ returns a table with new or replaced columns.
+String and symbol lookups on the frame still return a row cell or a
+configured summary. Use +get_column(name)+ to get the full leaf column.
+
+== Flat and expandable grouping
+
++by+ creates a tree, with one level for each grouping column. Closing a
+branch changes its display. Aggregations at every level use the underlying
+rows.
+
++group_by+ creates a flat aggregation query. Use +agg+ to name each
+result column and choose its input field and reducer.
+
+  totals = orders.group_by(:country).agg(
+    units: [:quantity, :sum],
+    average_price: [:price, :mean],
+    rows: [nil, :len]
+  )
+
++group_by(...).count+ returns one count per key. +agg+ on a dataframe
+reduces the whole table. +count+ on a dataframe returns the number of
+leaf records, and +count(:price)+ counts the present cells in that column.
+
+The built-in named reducers include +sum+, +sumsq+, +min+, +max+,
++count+, +len+, +mean+, +median+, +var+, +std+, +first+, +last+,
++product+, and +distinct_count+. Scalar +var+ and +std+ use population
+statistics. +describe+ reports sample standard deviations.
+
+== Table API
+
+Reading and inspection::
+  +from_columns+, +from_table+, +read_csv+, +read_ndjson+, +read_parquet+,
+  +columns+, +shape+, +height+, +width+, +dtypes+, +schema+, +get_column+,
+  +at+, +each_row+, +iter_rows+, +to_columns+, +to_dicts+, +is_empty+,
+  +equals+. The Ruby backend reports Ruby classes in +dtypes+. Polars
+  mode reports Polars dtypes.
+Selection and cleanup::
+  +select+, +with_columns+, +filter+, +where+, +head+, +tail+, +slice+,
+  +gather+, +take+, +gather_every+, +reverse+, +sort+, +sort_values+,
+  +sample+, +with_row_index+, +clear+, +drop+, +rename+, +cast+,
+  +astype+, +replace+, +map_cells+, +pipe+.
+Missing and duplicate data::
+  +null_count+, +drop_nulls+, +fill_null+, +drop_nans+, +fill_nan+,
+  +drop_missing+, +fill_missing+, +missing?+, +forward_fill+,
+  +backward_fill+, +unique+, +drop_duplicates+, +duplicated+,
+  +is_duplicated+, +is_unique+. Null-specific methods treat Ruby +nil+
+  as null. The missing-data methods also recognize floating-point NaN.
+Statistics and ordered calculations::
+  +group_by+, +agg+, +mean+, +product+, +n_unique+, +value_counts+,
+  +quantile+, +describe+, +shift+, +diff+, +pct_change+, +cum_sum+,
+  +clip+, +rank+, +interpolate+, +rolling_sum+, +rolling_mean+,
+  +n_largest+, +n_smallest+.
+Combining and reshaping::
+  +join+, +merge+, +vstack+, +hstack+, +partition_by+, +unpivot+, +melt+, +pivot+,
+  +pivot_table+, +explode+, +transpose+. Join keys and positions are
+  explicit. Right joins follow the right table's column and row order.
+Writing::
+  +write_csv+, +write_ndjson+, and +write_parquet+ write the leaf table.
+  CSV and NDJSON return strings if you omit the destination. Both
+  Parquet entry points use the Polars codec. Named schema subclasses
+  can use +save+ for Ruby object snapshots with tree structure.
+
+== Backend and compatibility notes
+
+Table operations that change column names or types infer a new schema.
+Compatible columns retain their configuration for expandable summaries. Use
+CSV, NDJSON, or Parquet to exchange the leaf records of inferred tables.
+
+The API covers the table operations listed above. Python label indexes,
+pandas MultiIndex, and the full Polars lazy query API are separate
+interfaces. Access additional Polars-specific operations through +to_polars+.
+
+Ruby Polars DataFrame reference
+https://www.rubydoc.info/gems/polars-df/Polars/DataFrame
+
+pandas DataFrame reference
+https://pandas.pydata.org/docs/reference/frame.html
+
+== License
+
+MIT License. Copyright (c) 1999-2026 EcoFinSys LLC.
+See the packaged +LICENSE+ and +COPYRIGHT+ files.
+
+== Generate API documentation
+
+From the source directory, run
+
+  rdoc --main README.rdoc --op doc/dataframe README.rdoc LICENSE COPYRIGHT dataframe.rb lib

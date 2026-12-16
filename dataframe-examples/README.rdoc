@@ -1,0 +1,244 @@
+= DataFrame examples
+
+Each script has its own input data and loads the installed
++dataframe+ gem with +require 'dataframe'+.
+Run scripts from this directory, or pass the full path to +ruby+.
+
+  ruby dataframe-by.rb
+  ruby dataframe-by.rb --polars
+  ruby 'dataframe-[].rb'
+
+Ruby is the default. Pass <tt>--polars</tt> to select Polars where the example
+creates a dataframe. The Parquet and native interchange examples require
++polars-df+ even in Ruby mode. Pure schema and expression examples use
+the same code in either mode. File examples use temporary directories.
+The fill examples use the default limit. Passing <tt>limit:</tt> to
+<tt>forward_fill</tt> or <tt>backward_fill</tt> in Polars mode raises
+<tt>ArgumentError</tt> in version 1.0.
+
+Each method name has one script. Shared names show multiple forms where
+appropriate. The method <tt>/</tt> uses <tt>dataframe-divide.rb</tt> because
+a slash is a directory separator. Ordinary methods inherited from Object
+and Enumerable follow Ruby's own documentation.
+
+Examples adapted from upstream include a source link in their comments.
+Ruby Polars DataFrame reference
+https://www.rubydoc.info/gems/polars-df/Polars/DataFrame
+
+pandas DataFrame reference
+https://pandas.pydata.org/docs/reference/frame.html
+
+== Frames and schemas
+
+* <tt>dataframe-[].rb</tt>
+* <tt>dataframe-+.rb</tt>
+* <tt>dataframe-&lt;&lt;.rb</tt>
+* <tt>dataframe-&lt;=&gt;.rb</tt>
+* <tt>dataframe-aggregate.rb</tt>
+* <tt>dataframe-aggregate_values.rb</tt>
+* <tt>dataframe-append.rb</tt>
+* <tt>dataframe-assign.rb</tt>
+* <tt>dataframe-backend.rb</tt>
+* <tt>dataframe-by.rb</tt>
+* <tt>dataframe-close.rb</tt>
+* <tt>dataframe-closed?.rb</tt>
+* <tt>dataframe-col.rb</tt>
+* <tt>dataframe-collection.rb</tt>
+* <tt>dataframe-collection?.rb</tt>
+* <tt>dataframe-cols.rb</tt>
+* <tt>dataframe-dump.rb</tt>
+* <tt>dataframe-each.rb</tt>
+* <tt>dataframe-each_leaf.rb</tt>
+* <tt>dataframe-each_visible_row.rb</tt>
+* <tt>dataframe-empty?.rb</tt>
+* <tt>dataframe-field.rb</tt>
+* <tt>dataframe-field_symbols.rb</tt>
+* <tt>dataframe-fields.rb</tt>
+* <tt>dataframe-fields_by_name.rb</tt>
+* <tt>dataframe-first.rb</tt>
+* <tt>dataframe-fmt.rb</tt>
+* <tt>dataframe-fmts.rb</tt>
+* <tt>dataframe-from_columns.rb</tt>
+* <tt>dataframe-from_table.rb</tt>
+* <tt>dataframe-get_field.rb</tt>
+* <tt>dataframe-group.rb</tt>
+* <tt>dataframe-has_field?.rb</tt>
+* <tt>dataframe-header.rb</tt>
+* <tt>dataframe-header_line.rb</tt>
+* <tt>dataframe-infos.rb</tt>
+* <tt>dataframe-initialized?.rb</tt>
+* <tt>dataframe-last.rb</tt>
+* <tt>dataframe-load.rb</tt>
+* <tt>dataframe-method_missing.rb</tt>
+* <tt>dataframe-new.rb</tt>
+* <tt>dataframe-open.rb</tt>
+* <tt>dataframe-open?.rb</tt>
+* <tt>dataframe-row.rb</tt>
+* <tt>dataframe-row?.rb</tt>
+* <tt>dataframe-rows.rb</tt>
+* <tt>dataframe-save.rb</tt>
+* <tt>dataframe-set_field.rb</tt>
+* <tt>dataframe-size.rb</tt>
+* <tt>dataframe-subgroup.rb</tt>
+* <tt>dataframe-to_a.rb</tt>
+* <tt>dataframe-to_h.rb</tt>
+* <tt>dataframe-to_s.rb</tt>
+* <tt>dataframe-toggle.rb</tt>
+* <tt>dataframe-types.rb</tt>
+* <tt>dataframe-ungroup_recursive.rb</tt>
+* <tt>dataframe-value.rb</tt>
+* <tt>dataframe-values.rb</tt>
+* <tt>dataframe-visible_rows.rb</tt>
+
+== Inspect, select, and edit
+
+* <tt>dataframe-astype.rb</tt>
+* <tt>dataframe-at.rb</tt>
+* <tt>dataframe-cast.rb</tt>
+* <tt>dataframe-clear.rb</tt>
+* <tt>dataframe-collect_schema.rb</tt>
+* <tt>dataframe-columns.rb</tt>
+* <tt>dataframe-drop.rb</tt>
+* <tt>dataframe-dtypes.rb</tt>
+* <tt>dataframe-each_row.rb</tt>
+* <tt>dataframe-equals.rb</tt>
+* <tt>dataframe-filter.rb</tt>
+* <tt>dataframe-gather.rb</tt>
+* <tt>dataframe-gather_every.rb</tt>
+* <tt>dataframe-get_column.rb</tt>
+* <tt>dataframe-head.rb</tt>
+* <tt>dataframe-height.rb</tt>
+* <tt>dataframe-is_empty.rb</tt>
+* <tt>dataframe-iter_rows.rb</tt>
+* <tt>dataframe-map_cells.rb</tt>
+* <tt>dataframe-n_columns.rb</tt>
+* <tt>dataframe-n_rows.rb</tt>
+* <tt>dataframe-pipe.rb</tt>
+* <tt>dataframe-rename.rb</tt>
+* <tt>dataframe-replace.rb</tt>
+* <tt>dataframe-reverse.rb</tt>
+* <tt>dataframe-sample.rb</tt>
+* <tt>dataframe-schema.rb</tt>
+* <tt>dataframe-select.rb</tt>
+* <tt>dataframe-shape.rb</tt>
+* <tt>dataframe-slice.rb</tt>
+* <tt>dataframe-sort.rb</tt>
+* <tt>dataframe-sort_values.rb</tt>
+* <tt>dataframe-tail.rb</tt>
+* <tt>dataframe-take.rb</tt>
+* <tt>dataframe-to_columns.rb</tt>
+* <tt>dataframe-to_dicts.rb</tt>
+* <tt>dataframe-where.rb</tt>
+* <tt>dataframe-width.rb</tt>
+* <tt>dataframe-with_columns.rb</tt>
+* <tt>dataframe-with_row_index.rb</tt>
+
+== Statistics, groups, and missing values
+
+* <tt>dataframe-agg.rb</tt>
+* <tt>dataframe-avg.rb</tt>
+* <tt>dataframe-backward_fill.rb</tt>
+* <tt>dataframe-bfill.rb</tt>
+* <tt>dataframe-clip.rb</tt>
+* <tt>dataframe-count.rb</tt>
+* <tt>dataframe-cum_sum.rb</tt>
+* <tt>dataframe-cumsum.rb</tt>
+* <tt>dataframe-describe.rb</tt>
+* <tt>dataframe-diff.rb</tt>
+* <tt>dataframe-distinct_count.rb</tt>
+* <tt>dataframe-drop_duplicates.rb</tt>
+* <tt>dataframe-drop_missing.rb</tt>
+* <tt>dataframe-drop_nans.rb</tt>
+* <tt>dataframe-drop_nulls.rb</tt>
+* <tt>dataframe-dropna.rb</tt>
+* <tt>dataframe-duplicated.rb</tt>
+* <tt>dataframe-ffill.rb</tt>
+* <tt>dataframe-fill_missing.rb</tt>
+* <tt>dataframe-fill_nan.rb</tt>
+* <tt>dataframe-fill_null.rb</tt>
+* <tt>dataframe-fillna.rb</tt>
+* <tt>dataframe-forward_fill.rb</tt>
+* <tt>dataframe-group_by.rb</tt>
+* <tt>dataframe-groupby.rb</tt>
+* <tt>dataframe-interpolate.rb</tt>
+* <tt>dataframe-is_duplicated.rb</tt>
+* <tt>dataframe-is_unique.rb</tt>
+* <tt>dataframe-isna.rb</tt>
+* <tt>dataframe-len.rb</tt>
+* <tt>dataframe-max.rb</tt>
+* <tt>dataframe-mean.rb</tt>
+* <tt>dataframe-median.rb</tt>
+* <tt>dataframe-min.rb</tt>
+* <tt>dataframe-missing?.rb</tt>
+* <tt>dataframe-n_largest.rb</tt>
+* <tt>dataframe-n_smallest.rb</tt>
+* <tt>dataframe-n_unique.rb</tt>
+* <tt>dataframe-nlargest.rb</tt>
+* <tt>dataframe-nsmallest.rb</tt>
+* <tt>dataframe-null_count.rb</tt>
+* <tt>dataframe-nunique.rb</tt>
+* <tt>dataframe-pct_change.rb</tt>
+* <tt>dataframe-prod.rb</tt>
+* <tt>dataframe-product.rb</tt>
+* <tt>dataframe-quantile.rb</tt>
+* <tt>dataframe-rank.rb</tt>
+* <tt>dataframe-rolling_mean.rb</tt>
+* <tt>dataframe-rolling_sum.rb</tt>
+* <tt>dataframe-shift.rb</tt>
+* <tt>dataframe-std.rb</tt>
+* <tt>dataframe-sum.rb</tt>
+* <tt>dataframe-sumsq.rb</tt>
+* <tt>dataframe-unique.rb</tt>
+* <tt>dataframe-value_counts.rb</tt>
+* <tt>dataframe-var.rb</tt>
+
+== Combine and reshape
+
+* <tt>dataframe-explode.rb</tt>
+* <tt>dataframe-hstack.rb</tt>
+* <tt>dataframe-join.rb</tt>
+* <tt>dataframe-melt.rb</tt>
+* <tt>dataframe-merge.rb</tt>
+* <tt>dataframe-partition_by.rb</tt>
+* <tt>dataframe-pivot.rb</tt>
+* <tt>dataframe-pivot_table.rb</tt>
+* <tt>dataframe-transpose.rb</tt>
+* <tt>dataframe-unpivot.rb</tt>
+* <tt>dataframe-vstack.rb</tt>
+
+== File and native interchange
+
+* <tt>dataframe-read_csv.rb</tt>
+* <tt>dataframe-read_ndjson.rb</tt>
+* <tt>dataframe-read_parquet.rb</tt>
+* <tt>dataframe-to_csv.rb</tt>
+* <tt>dataframe-to_ndjson.rb</tt>
+* <tt>dataframe-to_polars.rb</tt>
+* <tt>dataframe-write_csv.rb</tt>
+* <tt>dataframe-write_ndjson.rb</tt>
+* <tt>dataframe-write_parquet.rb</tt>
+
+== Column expressions
+
+* <tt>dataframe--.rb</tt>
+* <tt>dataframe-!=.rb</tt>
+* <tt>dataframe-*.rb</tt>
+* <tt>dataframe-**.rb</tt>
+* <tt>dataframe-divide.rb</tt>
+* <tt>dataframe-&amp;.rb</tt>
+* <tt>dataframe-%.rb</tt>
+* <tt>dataframe-&lt;.rb</tt>
+* <tt>dataframe-&lt;=.rb</tt>
+* <tt>dataframe-==.rb</tt>
+* <tt>dataframe-&gt;.rb</tt>
+* <tt>dataframe-&gt;=.rb</tt>
+* <tt>dataframe-|.rb</tt>
+* <tt>dataframe-~.rb</tt>
+* <tt>dataframe-alias.rb</tt>
+* <tt>dataframe-as.rb</tt>
+* <tt>dataframe-coerce.rb</tt>
+* <tt>dataframe-evaluate.rb</tt>
+* <tt>dataframe-is_in.rb</tt>
+* <tt>dataframe-is_not_null.rb</tt>
+* <tt>dataframe-is_null.rb</tt>
+* <tt>dataframe-name.rb</tt>
